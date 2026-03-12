@@ -30,3 +30,6 @@ fastlane/test_output/
 *~
 .DS_Store
 xcuserdata/
+
+# Secrets
+**/GoogleService-Info.plist
