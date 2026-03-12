@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24127" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="BYZ-38-t0r">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24063"/>
+        <capability name="Image references" minToolsVersion="12.0"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Web View Controller-->
+        <scene sceneID="bUj-Kf-LhD">
+            <objects>
+                <viewController id="1Xa-Wd-lAx" customClass="WebViewController" customModule="NotificationTest" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="z2E-5f-g8k">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="ONk-5m-QCL"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="YGZ-cc-YJS" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-831" y="0.0"/>
+        </scene>
+        <!--Main View Controller-->
+        <scene sceneID="tne-QT-ifu">
+            <objects>
+                <viewController storyboardIdentifier="MainViewController" id="BYZ-38-t0r" customClass="MainViewController" customModule="NotificationTest" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="8bC-Xf-vdC">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="20" translatesAutoresizingMaskIntoConstraints="NO" id="3NQ-b1-Mqp">
+                                <rect key="frame" x="95.000000000000014" y="328" width="203.33333333333337" height="172"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="55" translatesAutoresizingMaskIntoConstraints="NO" id="MKq-Xo-7XR">
+                                        <rect key="frame" x="0.0" y="0.0" width="203.33333333333334" height="28"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="帳務類型" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="CIe-lo-kcL">
+                                                <rect key="frame" x="0.0" y="0.0" width="87.333333333333329" height="28"/>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nNN-C0-qgJ">
+                                                <rect key="frame" x="142.33333333333334" y="0.0" width="63" height="28"/>
+                                            </switch>
+                                        </subviews>
+                                    </stackView>
+                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="55" translatesAutoresizingMaskIntoConstraints="NO" id="MWM-WF-ig1">
+                                        <rect key="frame" x="0.0" y="48" width="203.33333333333334" height="28"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="行銷類型" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="wzz-S7-Jnf">
+                                                <rect key="frame" x="0.0" y="0.0" width="87.333333333333329" height="28"/>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ztL-ws-6nC">
+                                                <rect key="frame" x="142.33333333333334" y="0.0" width="63" height="28"/>
+                                            </switch>
+                                        </subviews>
+                                    </stackView>
+                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="55" translatesAutoresizingMaskIntoConstraints="NO" id="g0L-cU-Hud">
+                                        <rect key="frame" x="0.0" y="96" width="203.33333333333334" height="28"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="FIDO類型" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mcb-50-iDU">
+                                                <rect key="frame" x="0.0" y="0.0" width="87.333333333333329" height="28"/>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="I2i-MC-Hzk">
+                                                <rect key="frame" x="142.33333333333334" y="0.0" width="63" height="28"/>
+                                            </switch>
+                                        </subviews>
+                                    </stackView>
+                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="55" translatesAutoresizingMaskIntoConstraints="NO" id="aQy-EP-SH6">
+                                        <rect key="frame" x="0.0" y="144" width="203.33333333333334" height="28"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="系統推播" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="ZxG-be-ZdM" userLabel="系統推播">
+                                                <rect key="frame" x="0.0" y="0.0" width="87.333333333333329" height="28"/>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="o1M-Dk-EHu">
+                                                <rect key="frame" x="142.33333333333334" y="0.0" width="63" height="28"/>
+                                            </switch>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="qzc-Bm-fbB">
+                                <rect key="frame" x="161.66666666666666" y="520" width="70" height="70"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="70" id="N4r-qB-qpX"/>
+                                    <constraint firstAttribute="height" constant="70" id="dzn-yg-RcD"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="30"/>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal" title="分享">
+                                    <color key="titleColor" systemColor="systemMintColor"/>
+                                </state>
+                                <connections>
+                                    <action selector="shareButtonTapped:" destination="BYZ-38-t0r" eventType="touchUpInside" id="uTb-fy-0aV"/>
+                                </connections>
+                            </button>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="eBe-4r-OPe" customClass="GIFImageView" customModule="Gifu">
+                                <rect key="frame" x="0.0" y="118" width="393" height="200"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="200" id="79I-Ay-f72"/>
+                                </constraints>
+                            </imageView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="kBx-zi-ci1">
+                                <rect key="frame" x="99" y="600" width="195" height="70"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="70" id="P96-By-2Ol"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="30"/>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal" title="顯示推播Token">
+                                    <color key="titleColor" systemColor="systemPurpleColor"/>
+                                </state>
+                                <connections>
+                                    <action selector="showFCMToken:" destination="BYZ-38-t0r" eventType="touchUpInside" id="6G6-a8-Nft"/>
+                                </connections>
+                            </button>
+                            <stackView opaque="NO" contentMode="scaleToFill" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="TIF-Mz-V8f">
+                                <rect key="frame" x="53.666666666666657" y="680" width="286" height="70"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="dOu-85-Iha">
+                                        <rect key="frame" x="0.0" y="0.0" width="138" height="70"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="70" id="jTt-dw-K8D"/>
+                                        </constraints>
+                                        <fontDescription key="fontDescription" type="system" pointSize="30"/>
+                                        <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                        <state key="normal" title="新建Token">
+                                            <color key="titleColor" systemColor="viewFlipsideBackgroundColor"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="createFCMToken:" destination="BYZ-38-t0r" eventType="touchUpInside" id="EEN-4L-QQa"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Ddg-jm-Dcb">
+                                        <rect key="frame" x="148" y="0.0" width="138" height="70"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="70" id="Oee-ap-jLg"/>
+                                        </constraints>
+                                        <fontDescription key="fontDescription" type="system" pointSize="30"/>
+                                        <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                        <state key="normal" title="刪除Token">
+                                            <color key="titleColor" systemColor="tableCellBlueTextColor"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="deleteFCMToken:" destination="BYZ-38-t0r" eventType="touchUpInside" id="eFz-3K-NLD"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="pBQ-gs-bZJ">
+                                <rect key="frame" x="241.66666666666663" y="520" width="70" height="70"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="70" id="Dga-FS-ejo"/>
+                                    <constraint firstAttribute="height" constant="70" id="Lr8-IH-zja"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="30"/>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal">
+                                    <color key="titleColor" systemColor="systemPinkColor"/>
+                                    <imageReference key="image" image="qrcode.viewfinder" catalog="system" symbolScale="large"/>
+                                </state>
+                                <connections>
+                                    <action selector="scanButtonTapped:" destination="BYZ-38-t0r" eventType="touchUpInside" id="I6j-5Q-xTH"/>
+                                    <action selector="shareButtonTapped:" destination="BYZ-38-t0r" eventType="touchUpInside" id="4rm-QT-ay7"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
+                        <color key="backgroundColor" systemColor="systemOrangeColor"/>
+                        <constraints>
+                            <constraint firstItem="pBQ-gs-bZJ" firstAttribute="top" secondItem="qzc-Bm-fbB" secondAttribute="top" id="38l-sz-ZYr"/>
+                            <constraint firstItem="3NQ-b1-Mqp" firstAttribute="top" secondItem="eBe-4r-OPe" secondAttribute="bottom" constant="10" id="49P-Oe-liW"/>
+                            <constraint firstItem="qzc-Bm-fbB" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="87a-yn-LBO"/>
+                            <constraint firstItem="qzc-Bm-fbB" firstAttribute="top" secondItem="3NQ-b1-Mqp" secondAttribute="bottom" constant="20" id="9fk-YD-V0y"/>
+                            <constraint firstItem="kBx-zi-ci1" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="WXM-Lt-TbW"/>
+                            <constraint firstItem="3NQ-b1-Mqp" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="YNf-Ex-cbt"/>
+                            <constraint firstItem="TIF-Mz-V8f" firstAttribute="top" secondItem="kBx-zi-ci1" secondAttribute="bottom" constant="10" id="dm7-6b-fhu"/>
+                            <constraint firstItem="eBe-4r-OPe" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" id="nMr-Wp-m7K"/>
+                            <constraint firstItem="pBQ-gs-bZJ" firstAttribute="leading" secondItem="qzc-Bm-fbB" secondAttribute="trailing" constant="10" id="r2n-Ww-oS8"/>
+                            <constraint firstItem="eBe-4r-OPe" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" id="tV9-9r-oln"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="eBe-4r-OPe" secondAttribute="trailing" id="tsR-Kn-570"/>
+                            <constraint firstItem="kBx-zi-ci1" firstAttribute="top" secondItem="qzc-Bm-fbB" secondAttribute="bottom" constant="10" id="wWn-xh-AA2"/>
+                            <constraint firstItem="TIF-Mz-V8f" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="z1E-74-lhi"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="billingSwitch" destination="nNN-C0-qgJ" id="yCi-28-f92"/>
+                        <outlet property="createFCMTokenButton" destination="dOu-85-Iha" id="O2B-Up-sPT"/>
+                        <outlet property="deleteFCMTokenButton" destination="Ddg-jm-Dcb" id="Vv0-qa-Mfg"/>
+                        <outlet property="displayTokenButton" destination="kBx-zi-ci1" id="vGc-Hz-7dz"/>
+                        <outlet property="fidoSwitch" destination="I2i-MC-Hzk" id="Mse-78-gvD"/>
+                        <outlet property="imageVIew" destination="eBe-4r-OPe" id="IQc-A9-wrU"/>
+                        <outlet property="marketingSwitch" destination="ztL-ws-6nC" id="Ijy-92-Fv4"/>
+                        <outlet property="shareButton" destination="qzc-Bm-fbB" id="dzB-PC-jve"/>
+                        <outlet property="systemNotificationSwitch" destination="o1M-Dk-EHu" id="svE-IW-F1v"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="64.885496183206101" y="-2.1126760563380285"/>
+        </scene>
+        <!--Notification View Controller-->
+        <scene sceneID="ZPK-4M-Mcr">
+            <objects>
+                <viewController storyboardIdentifier="NotificationViewController" id="bzo-3P-6Jj" customClass="NotificationViewController" customModule="NotificationTest" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="GIT-fJ-N6r">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="XUy-4p-sFG">
+                                <rect key="frame" x="10" y="238.33333333333334" width="373" height="24.000000000000028"/>
+                                <fontDescription key="fontDescription" type="system" weight="medium" pointSize="20"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="帳務通知" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="RTd-Uy-avX">
+                                <rect key="frame" x="162.66666666666666" y="138" width="67.666666666666657" height="20.333333333333343"/>
+                                <color key="backgroundColor" systemColor="systemRedColor"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <color key="textColor" systemColor="systemBackgroundColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="quo-wn-U1U">
+                                <rect key="frame" x="10" y="188.33333333333334" width="373" height="30"/>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="25"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="gG8-Gh-VdV"/>
+                        <color key="backgroundColor" systemColor="systemTealColor"/>
+                        <constraints>
+                            <constraint firstItem="gG8-Gh-VdV" firstAttribute="trailing" secondItem="XUy-4p-sFG" secondAttribute="trailing" constant="10" id="E8K-WG-v7P"/>
+                            <constraint firstItem="quo-wn-U1U" firstAttribute="leading" secondItem="gG8-Gh-VdV" secondAttribute="leading" constant="10" id="QRG-Fr-XVp"/>
+                            <constraint firstItem="XUy-4p-sFG" firstAttribute="leading" secondItem="gG8-Gh-VdV" secondAttribute="leading" constant="10" id="RVh-1W-dee"/>
+                            <constraint firstItem="gG8-Gh-VdV" firstAttribute="trailing" secondItem="quo-wn-U1U" secondAttribute="trailing" constant="10" id="Rdn-MS-Xco"/>
+                            <constraint firstItem="gG8-Gh-VdV" firstAttribute="trailing" secondItem="XUy-4p-sFG" secondAttribute="trailing" constant="10" id="T0t-H2-jxM"/>
+                            <constraint firstItem="XUy-4p-sFG" firstAttribute="leading" secondItem="gG8-Gh-VdV" secondAttribute="leading" constant="10" id="VGw-y6-ean"/>
+                            <constraint firstItem="XUy-4p-sFG" firstAttribute="top" secondItem="quo-wn-U1U" secondAttribute="bottom" constant="20" id="iVi-N7-aGI"/>
+                            <constraint firstItem="RTd-Uy-avX" firstAttribute="top" secondItem="gG8-Gh-VdV" secondAttribute="top" constant="20" id="k7K-4q-aN1"/>
+                            <constraint firstItem="quo-wn-U1U" firstAttribute="top" secondItem="RTd-Uy-avX" secondAttribute="bottom" constant="30" id="kLP-bX-bxm"/>
+                            <constraint firstItem="RTd-Uy-avX" firstAttribute="centerX" secondItem="GIT-fJ-N6r" secondAttribute="centerX" id="muE-A9-JXA"/>
+                            <constraint firstItem="quo-wn-U1U" firstAttribute="leading" secondItem="gG8-Gh-VdV" secondAttribute="leading" constant="10" id="ren-za-z9g"/>
+                            <constraint firstItem="gG8-Gh-VdV" firstAttribute="trailing" secondItem="quo-wn-U1U" secondAttribute="trailing" constant="10" id="v23-pQ-gyx"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="descriptionLabel" destination="XUy-4p-sFG" id="J8O-on-fg3"/>
+                        <outlet property="titleLabel" destination="quo-wn-U1U" id="keo-EJ-O9y"/>
+                        <outlet property="typeLabel" destination="RTd-Uy-avX" id="Ph7-Vt-5i2"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="LG7-NA-7pl" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1073" y="0.0"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="qrcode.viewfinder" catalog="system" width="128" height="115"/>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <systemColor name="systemMintColor">
+            <color red="0.0" green="0.78431372549019607" blue="0.70196078431372544" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemOrangeColor">
+            <color red="1" green="0.55294117647058827" blue="0.15686274509803921" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemPinkColor">
+            <color red="1" green="0.17647058823529413" blue="0.33333333333333331" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemPurpleColor">
+            <color red="0.79607843137254897" green="0.18823529411764706" blue="0.8784313725490196" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemRedColor">
+            <color red="1" green="0.2196078431372549" blue="0.23529411764705882" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemTealColor">
+            <color red="0.0" green="0.76470588235294112" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="tableCellBlueTextColor">
+            <color red="0.0" green="0.53333333333333333" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="viewFlipsideBackgroundColor">
+            <color red="0.12156862745098039" green="0.12941176470588237" blue="0.14117647058823529" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
+</document>

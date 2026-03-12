@@ -1,0 +1,32 @@
+# Xcode and SwiftPM build output
+build/
+DerivedData/
+.build/
+
+# User-specific Xcode data
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+
+# Swift Package Manager
+.swiftpm/
+Packages/
+
+# CocoaPods / Carthage
+Pods/
+Carthage/Build/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Misc
+*.swp
+*~
+.DS_Store
+xcuserdata/
