@@ -1,120 +1,28 @@
-//
-//  QRCodeGeneratedViewController.swift
-//  NotificationTest
-//
-//  Created by Codex on 2025/03/17.
-//
-
-import CoreImage
 import Photos
-import SnapKit
 import UIKit
+import QRCodeFeature
 
 final class QRCodeGeneratedViewController: UIViewController {
-    private let qrText: String
-    private let qrImage: UIImage
-    private let expiryDate: Date
-    private static let qrContext = CIContext()
+    private var qrText: String
+    private var qrImage: UIImage
+    private var expiryDate: Date
 
-    private let contentStackView: UIStackView = {
-        let stack = UIStackView()
-        stack.axis = .vertical
-        stack.alignment = .fill
-        stack.spacing = 20
-        return stack
-    }()
+    private let contentStackView = UIStackView()
+    private let cardView = UIView()
+    private let cardStackView = UIStackView()
+    private let qrImageView = UIImageView()
+    private let expiryLabel = UILabel()
+    private let textLabel = UILabel()
+    private let actionsStackView = UIStackView()
 
-    private let shareContainerView: UIView = {
-        let view = UIView()
-        view.backgroundColor = UIColor.secondarySystemBackground
-        view.layer.cornerRadius = 16
-        view.clipsToBounds = true
-        return view
-    }()
+    private lazy var shareButton: UIButton = makeActionButton(title: "分享", systemImage: "square.and.arrow.up", backgroundColor: UIColor.qrfPrimaryTint, selector: #selector(handleShare))
+    private lazy var saveButton: UIButton = makeActionButton(title: "下載", systemImage: "square.and.arrow.down", backgroundColor: UIColor.qrfSecondaryTint, selector: #selector(handleSave))
 
-    private let shareContentStackView: UIStackView = {
-        let stack = UIStackView()
-        stack.axis = .vertical
-        stack.alignment = .center
-        stack.spacing = 12
-        stack.layoutMargins = UIEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
-        stack.isLayoutMarginsRelativeArrangement = true
-        return stack
-    }()
-
-    private let qrImageView: UIImageView = {
-        let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFit
-        imageView.layer.borderColor = UIColor.lightGray.cgColor
-        imageView.layer.borderWidth = 1
-        imageView.layer.cornerRadius = 12
-        imageView.clipsToBounds = true
-        return imageView
-    }()
-
-    private let expiryLabel: UILabel = {
-        let label = UILabel()
-        label.textAlignment = .center
-        label.font = UIFont.systemFont(ofSize: 14, weight: .medium)
-        label.textColor = .secondaryLabel
-        label.numberOfLines = 1
-        return label
-    }()
-
-    private let textLabel: UILabel = {
-        let label = UILabel()
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        label.font = UIFont.systemFont(ofSize: 16)
-        return label
-    }()
-
-    private lazy var actionsStackView: UIStackView = {
-        let stack = UIStackView()
-        stack.axis = .horizontal
-        stack.spacing = 16
-        stack.distribution = .fillEqually
-        return stack
-    }()
-
-    private lazy var shareButton: UIButton = {
-        var configuration = UIButton.Configuration.filled()
-        configuration.title = "分享"
-        configuration.image = UIImage(systemName: "square.and.arrow.up")
-        configuration.imagePadding = 6
-        configuration.baseBackgroundColor = UIColor.systemBlue
-        configuration.baseForegroundColor = .white
-
-        let button = UIButton(type: .system)
-        button.configuration = configuration
-        button.addTarget(self, action: #selector(handleShareAction), for: .touchUpInside)
-        return button
-    }()
-
-    private lazy var saveButton: UIButton = {
-        var configuration = UIButton.Configuration.filled()
-        configuration.title = "下載"
-        configuration.image = UIImage(systemName: "square.and.arrow.down")
-        configuration.imagePadding = 6
-        configuration.baseBackgroundColor = UIColor.systemTeal
-        configuration.baseForegroundColor = .white
-
-        let button = UIButton(type: .system)
-        button.configuration = configuration
-        button.addTarget(self, action: #selector(handleSaveAction), for: .touchUpInside)
-        return button
-    }()
-
-    init(qrText: String, qrImage: UIImage) {
-        self.qrText = qrText
-        self.qrImage = qrImage
-        self.expiryDate = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+    init(text: String) {
+        self.qrText = text
+        self.qrImage = QRCodeImageProcessor.generateImage(from: text) ?? UIImage()
+        self.expiryDate = Date().addingTimeInterval(60 * 60 * 24)
         super.init(nibName: nil, bundle: nil)
-    }
-
-    convenience init(defaultText: String) {
-        let image = QRCodeGeneratedViewController.generateQRCodeImage(from: defaultText) ?? UIImage()
-        self.init(qrText: defaultText, qrImage: image)
     }
 
     @available(*, unavailable)
@@ -122,108 +30,108 @@ final class QRCodeGeneratedViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
-    static func generateQRCodeImage(from text: String) -> UIImage? {
-        guard let data = text.data(using: .utf8),
-              let filter = CIFilter(name: "CIQRCodeGenerator")
-        else { return nil }
-        filter.setValue(data, forKey: "inputMessage")
-        filter.setValue("Q", forKey: "inputCorrectionLevel")
-
-        guard let outputImage = filter.outputImage else { return nil }
-        let scaleTransform = CGAffineTransform(scaleX: 10, y: 10)
-        let scaledImage = outputImage.transformed(by: scaleTransform)
-        if let cgImage = qrContext.createCGImage(scaledImage, from: scaledImage.extent) {
-            return UIImage(cgImage: cgImage)
-        }
-        return nil
+    func update(text: String, image: UIImage? = nil) {
+        qrText = text
+        qrImage = image ?? QRCodeImageProcessor.generateImage(from: text) ?? UIImage()
+        expiryDate = Date().addingTimeInterval(60 * 60 * 24)
+        configureContent()
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
-        title = "QRCode"
-        navigationItem.largeTitleDisplayMode = .never
-
+        view.backgroundColor = .qrfSystemBackground
         setupLayout()
         configureContent()
     }
 
     private func setupLayout() {
+        contentStackView.axis = .vertical
+        contentStackView.spacing = 24
+        contentStackView.alignment = .fill
+        contentStackView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(contentStackView)
-        contentStackView.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide).offset(40)
-            make.left.equalToSuperview().offset(24)
-            make.right.equalToSuperview().offset(-24)
-        }
+        NSLayoutConstraint.activate([
+            contentStackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 32),
+            contentStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            contentStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24)
+        ])
 
-        qrImageView.snp.makeConstraints { make in
-            make.width.height.equalTo(220)
-        }
+        cardView.backgroundColor = .qrfSecondaryBackground
+        cardView.layer.cornerRadius = 16
+        cardView.layer.borderColor = UIColor.qrfSeparator.cgColor
+        cardView.layer.borderWidth = 1
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        contentStackView.addArrangedSubview(cardView)
 
+        cardStackView.axis = .vertical
+        cardStackView.alignment = .center
+        cardStackView.spacing = 12
+        cardStackView.layoutMargins = UIEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
+        cardStackView.isLayoutMarginsRelativeArrangement = true
+        cardStackView.translatesAutoresizingMaskIntoConstraints = false
+        cardView.addSubview(cardStackView)
+        NSLayoutConstraint.activate([
+            cardStackView.topAnchor.constraint(equalTo: cardView.topAnchor),
+            cardStackView.leadingAnchor.constraint(equalTo: cardView.leadingAnchor),
+            cardStackView.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
+            cardStackView.bottomAnchor.constraint(equalTo: cardView.bottomAnchor)
+        ])
+
+        qrImageView.contentMode = .scaleAspectFit
+        qrImageView.layer.cornerRadius = 12
+        qrImageView.clipsToBounds = true
+        qrImageView.layer.borderColor = UIColor.lightGray.cgColor
+        qrImageView.layer.borderWidth = 1
+        qrImageView.translatesAutoresizingMaskIntoConstraints = false
+        cardStackView.addArrangedSubview(qrImageView)
+        NSLayoutConstraint.activate([
+            qrImageView.widthAnchor.constraint(equalToConstant: 220),
+            qrImageView.heightAnchor.constraint(equalToConstant: 220)
+        ])
+
+        expiryLabel.font = UIFont.systemFont(ofSize: 14, weight: .medium)
+        expiryLabel.textColor = .qrfSecondaryLabel
+        expiryLabel.textAlignment = .center
+        cardStackView.addArrangedSubview(expiryLabel)
+
+        textLabel.font = UIFont.systemFont(ofSize: 16)
+        textLabel.textAlignment = .center
+        textLabel.numberOfLines = 0
+        cardStackView.addArrangedSubview(textLabel)
+
+        actionsStackView.axis = .horizontal
+        actionsStackView.spacing = 16
+        actionsStackView.distribution = .fillEqually
         actionsStackView.addArrangedSubview(shareButton)
         actionsStackView.addArrangedSubview(saveButton)
-
-        shareContainerView.addSubview(shareContentStackView)
-        shareContentStackView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-        shareContentStackView.addArrangedSubview(qrImageView)
-        shareContentStackView.addArrangedSubview(expiryLabel)
-        shareContentStackView.addArrangedSubview(textLabel)
-
-        contentStackView.addArrangedSubview(shareContainerView)
-        shareContainerView.snp.makeConstraints { make in
-            make.width.equalTo(contentStackView)
-        }
         contentStackView.addArrangedSubview(actionsStackView)
-
-        actionsStackView.snp.makeConstraints { make in
-            make.width.equalTo(contentStackView)
-        }
     }
 
     private func configureContent() {
         qrImageView.image = qrImage
         textLabel.text = qrText
-        expiryLabel.text = "有效時間：" + formattedExpiryDate()
-    }
-
-    private func formattedExpiryDate() -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "zh_TW")
         formatter.dateFormat = "yyyyMMdd HH:mm"
-        return formatter.string(from: expiryDate)
+        expiryLabel.text = "有效時間：" + formatter.string(from: expiryDate)
     }
 
-    @objc private func handleShareAction() {
+    @objc private func handleShare() {
         guard let image = renderShareImage() else { return }
-        
-        let text = "您好，以下提供我的收款帳號 \n 香港3345678"
-        
-        let activity = UIActivityViewController(activityItems: [text, image], applicationActivities: nil)
+        let activity = UIActivityViewController(activityItems: [qrText, image], applicationActivities: nil)
         activity.popoverPresentationController?.sourceView = view
         present(activity, animated: true)
     }
 
-    @objc private func handleSaveAction() {
-        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        switch status {
-        case .authorized, .limited:
-            saveImageToLibrary()
-        case .notDetermined:
-            PHPhotoLibrary.requestAuthorization(for: .readWrite) { [weak self] newStatus in
-                DispatchQueue.main.async {
-                    if newStatus == .authorized || newStatus == .limited {
-                        self?.saveImageToLibrary()
-                    } else {
-                        self?.showAlert(message: "無法存取相簿，請至設定中開啟權限")
-                    }
-                }
+    @objc private func handleSave() {
+        requestPhotoAccess { [weak self] granted in
+            guard let self else { return }
+            guard granted else {
+                self.showAlert(message: "無法存取相簿，請至設定中開啟權限")
+                return
             }
-        case .denied, .restricted:
-            showAlert(message: "無法存取相簿，請至設定中開啟權限")
-        @unknown default:
-            break
+            self.saveImageToLibrary()
         }
     }
 
@@ -232,11 +140,7 @@ final class QRCodeGeneratedViewController: UIViewController {
         UIImageWriteToSavedPhotosAlbum(image, self, #selector(image(_:didFinishSavingWithError:contextInfo:)), nil)
     }
 
-    @objc private func image(
-        _ image: UIImage,
-        didFinishSavingWithError error: Error?,
-        contextInfo: UnsafeRawPointer?
-    ) {
+    @objc private func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer?) {
         let message = (error == nil) ? "已儲存至相簿" : "儲存失敗：\(error?.localizedDescription ?? "未知錯誤")"
         showAlert(message: message)
     }
@@ -249,9 +153,117 @@ final class QRCodeGeneratedViewController: UIViewController {
 
     private func renderShareImage() -> UIImage? {
         view.layoutIfNeeded()
-        let renderer = UIGraphicsImageRenderer(bounds: shareContainerView.bounds)
+        let renderer = UIGraphicsImageRenderer(bounds: cardView.bounds)
         return renderer.image { _ in
-            shareContainerView.drawHierarchy(in: shareContainerView.bounds, afterScreenUpdates: true)
+            cardView.drawHierarchy(in: cardView.bounds, afterScreenUpdates: true)
         }
+    }
+
+    private func makeActionButton(title: String, systemImage: String, backgroundColor: UIColor, selector: Selector) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.setTitleColor(.white, for: .normal)
+        button.backgroundColor = backgroundColor
+        button.layer.cornerRadius = 12
+        button.contentEdgeInsets = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        if #available(iOS 13.0, *) {
+            let image = UIImage(systemName: systemImage)
+            button.setImage(image, for: .normal)
+            button.tintColor = .white
+            button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -6, bottom: 0, right: 6)
+        }
+        button.addTarget(self, action: selector, for: .touchUpInside)
+        return button
+    }
+
+    private func requestPhotoAccess(completion: @escaping (Bool) -> Void) {
+        let status: PHAuthorizationStatus
+        if #available(iOS 14, *) {
+            status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        } else {
+            status = PHPhotoLibrary.authorizationStatus()
+        }
+
+        let authorized: Bool
+        if #available(iOS 14, *) {
+            authorized = status == .authorized || status == .limited
+        } else {
+            authorized = status == .authorized
+        }
+
+        if authorized {
+            completion(true)
+            return
+        }
+
+        switch status {
+        case .notDetermined:
+            if #available(iOS 14, *) {
+                PHPhotoLibrary.requestAuthorization(for: .readWrite) { newStatus in
+                    DispatchQueue.main.async {
+                        completion(newStatus == .authorized || newStatus == .limited)
+                    }
+                }
+            } else {
+                PHPhotoLibrary.requestAuthorization { newStatus in
+                    DispatchQueue.main.async {
+                        completion(newStatus == .authorized)
+                    }
+                }
+            }
+        case .denied, .restricted:
+            completion(false)
+        @unknown default:
+            completion(false)
+        }
+    }
+
+    static func generateQRCodeImage(from text: String) -> UIImage? {
+        QRCodeImageProcessor.generateImage(from: text)
+    }
+}
+
+private extension UIColor {
+    static var qrfSystemBackground: UIColor {
+        if #available(iOS 13.0, *) {
+            return .systemBackground
+        }
+        return .white
+    }
+
+    static var qrfSecondaryBackground: UIColor {
+        if #available(iOS 13.0, *) {
+            return .secondarySystemBackground
+        }
+        return UIColor(white: 0.95, alpha: 1.0)
+    }
+
+    static var qrfSeparator: UIColor {
+        if #available(iOS 13.0, *) {
+            return .separator
+        }
+        return UIColor(white: 0.85, alpha: 1.0)
+    }
+
+    static var qrfSecondaryLabel: UIColor {
+        if #available(iOS 13.0, *) {
+            return .secondaryLabel
+        }
+        return .darkGray
+    }
+
+    static var qrfPrimaryTint: UIColor {
+        if #available(iOS 13.0, *) {
+            return .systemBlue
+        }
+        return .blue
+    }
+
+    static var qrfSecondaryTint: UIColor {
+        if #available(iOS 13.0, *) {
+            return .systemTeal
+        }
+        return .cyan
     }
 }

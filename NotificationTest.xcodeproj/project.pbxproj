@@ -10,7 +10,6 @@
 		383961CA2D3E33A6008E1047 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 383961C92D3E33A6008E1047 /* Kingfisher */; };
 		383961CC2D3E33B8008E1047 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 383961CB2D3E33B8008E1047 /* Kingfisher */; };
 		383961CE2D3E33BE008E1047 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 383961CD2D3E33BE008E1047 /* Kingfisher */; };
-		3848DA032E13D3F700C015F3 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3848DA022E13D3F700C015F3 /* GoogleService-Info.plist */; };
 		3875F9232D35175E00D12E64 /* notification.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 3875F9222D35175E00D12E64 /* notification.pdf */; };
 		3875F9282D3607D600D12E64 /* FileDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3875F9272D3607D600D12E64 /* FileDownloader.swift */; };
 		3875F9792D3E214C00D12E64 /* NotificationServiceExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3875F9722D3E214C00D12E64 /* NotificationServiceExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -48,10 +47,13 @@
 		38DF52BE2C81C5E500B398F8 /* FirebaseNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C9A7A32C800A8A001D181E /* FirebaseNotification.swift */; };
 		38DF52BF2C81C5E500B398F8 /* NormalNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C9A79E2C7F0C23001D181E /* NormalNotification.swift */; };
 		38DF52D12C81C6DB00B398F8 /* NotificationPreferencesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385F57C42C8014CF00B4DB6D /* NotificationPreferencesManager.swift */; };
-		38E589A52EB4A95B007D0BED /* QRCodeScannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38E589A42EB4A95B007D0BED /* QRCodeScannerViewController.swift */; };
-		38F83E0B2F1BD16C00C12345 /* QRCodeGeneratedViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F83E0A2F1BD16C00C12345 /* QRCodeGeneratedViewController.swift */; };
-		38F83E1C2F1BD65000C12345 /* QRContainerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F83E1B2F1BD65000C12345 /* QRContainerViewController.swift */; };
 		38E589A82EB4ACC4007D0BED /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = 38E589A72EB4ACC4007D0BED /* SnapKit */; };
+		38F2CC9D2F6BFD240004D3E5 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 38F2CC9C2F6BFD240004D3E5 /* GoogleService-Info.plist */; };
+		38F83E1C2F1BD65000C12345 /* QRContainerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F83E1B2F1BD65000C12345 /* QRContainerViewController.swift */; };
+		38FC0FA52F1E4F4E0060715B /* QRCodeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 38FC0FA42F1E4F4E0060715B /* QRCodeFeature */; };
+		38FC0FA72F1E4F900060715B /* Debug.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FC0FA62F1E4F810060715B /* Debug.swift */; };
+		38FC0FAA2F1E642A0060715B /* QRCodeScannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FC0FA62F1E63F70060715B /* QRCodeScannerViewController.swift */; };
+		38FC0FAB2F1E642A0060715B /* QRCodeGeneratedViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FC0FA72F1E63F70060715B /* QRCodeGeneratedViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -129,7 +131,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		3848DA022E13D3F700C015F3 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		385F57C42C8014CF00B4DB6D /* NotificationPreferencesManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPreferencesManager.swift; sourceTree = "<group>"; };
 		3875F9222D35175E00D12E64 /* notification.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = notification.pdf; sourceTree = "<group>"; };
 		3875F9272D3607D600D12E64 /* FileDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDownloader.swift; sourceTree = "<group>"; };
@@ -160,9 +161,11 @@
 		38D6AB262CF70FDB001584DF /* WebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>"; };
 		38D6AB282CF87382001584DF /* WKWebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WKWebViewController.swift; sourceTree = "<group>"; };
 		38D6AB2A2CF87421001584DF /* WKWebViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WKWebViewModel.swift; sourceTree = "<group>"; };
-		38E589A42EB4A95B007D0BED /* QRCodeScannerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerViewController.swift; sourceTree = "<group>"; };
-		38F83E0A2F1BD16C00C12345 /* QRCodeGeneratedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeGeneratedViewController.swift; sourceTree = "<group>"; };
+		38F2CC9C2F6BFD240004D3E5 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		38F83E1B2F1BD65000C12345 /* QRContainerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRContainerViewController.swift; sourceTree = "<group>"; };
+		38FC0FA62F1E4F810060715B /* Debug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Debug.swift; sourceTree = "<group>"; };
+		38FC0FA62F1E63F70060715B /* QRCodeScannerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerViewController.swift; sourceTree = "<group>"; };
+		38FC0FA72F1E63F70060715B /* QRCodeGeneratedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeGeneratedViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -256,6 +259,7 @@
 				38BD55DE2E8B7AA900BDFF01 /* FirebaseDatabase in Frameworks */,
 				38BD55D62E8B7AA900BDFF01 /* FirebaseAI in Frameworks */,
 				38E589A82EB4ACC4007D0BED /* SnapKit in Frameworks */,
+				38FC0FA52F1E4F4E0060715B /* QRCodeFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,6 +271,7 @@
 			children = (
 				3875F9272D3607D600D12E64 /* FileDownloader.swift */,
 				38BD55EB2E8BDCFE00BDFF01 /* TokenHelper.swift */,
+				38FC0FA62F1E4F810060715B /* Debug.swift */,
 			);
 			path = Helper;
 			sourceTree = "<group>";
@@ -314,13 +319,13 @@
 				38D6AB282CF87382001584DF /* WKWebViewController.swift */,
 				38D6AB2A2CF87421001584DF /* WKWebViewModel.swift */,
 				385F57C42C8014CF00B4DB6D /* NotificationPreferencesManager.swift */,
-				38E589A42EB4A95B007D0BED /* QRCodeScannerViewController.swift */,
-				38F83E0A2F1BD16C00C12345 /* QRCodeGeneratedViewController.swift */,
+				38FC0FA62F1E63F70060715B /* QRCodeScannerViewController.swift */,
+				38FC0FA72F1E63F70060715B /* QRCodeGeneratedViewController.swift */,
 				38F83E1B2F1BD65000C12345 /* QRContainerViewController.swift */,
 				38C9A7822C7EC06C001D181E /* Main.storyboard */,
-				3848DA022E13D3F700C015F3 /* GoogleService-Info.plist */,
 				38C9A7852C7EC06D001D181E /* Assets.xcassets */,
 				38C9A7872C7EC06D001D181E /* LaunchScreen.storyboard */,
+				38F2CC9C2F6BFD240004D3E5 /* GoogleService-Info.plist */,
 				38C9A78A2C7EC06D001D181E /* Info.plist */,
 			);
 			path = NotificationTest;
@@ -498,6 +503,7 @@
 				38BD55E12E8B7AA900BDFF01 /* FirebaseMessaging */,
 				38BD55E32E8B7AA900BDFF01 /* FirebaseStorage */,
 				38E589A72EB4ACC4007D0BED /* SnapKit */,
+				38FC0FA42F1E4F4E0060715B /* QRCodeFeature */,
 			);
 			productName = NotificationTest;
 			productReference = 38C9A7792C7EC06C001D181E /* NotificationTest.app */;
@@ -549,6 +555,7 @@
 				38BD55D12E8B79C100BDFF01 /* XCRemoteSwiftPackageReference "Gifu" */,
 				38BD55D42E8B7AA900BDFF01 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				38E589A62EB4ACC4007D0BED /* XCRemoteSwiftPackageReference "SnapKit" */,
+				38FC0FA32F1E4F4E0060715B /* XCLocalSwiftPackageReference "QRCodeFeature" */,
 			);
 			productRefGroup = 38C9A77A2C7EC06C001D181E /* Products */;
 			projectDirPath = "";
@@ -606,10 +613,10 @@
 			files = (
 				38C9A7862C7EC06D001D181E /* Assets.xcassets in Resources */,
 				38BD55EA2E8B7C9900BDFF01 /* gif3.gif in Resources */,
+				38F2CC9D2F6BFD240004D3E5 /* GoogleService-Info.plist in Resources */,
 				38C9A7892C7EC06D001D181E /* Base in Resources */,
 				38C9A7842C7EC06C001D181E /* Base in Resources */,
 				3875F9232D35175E00D12E64 /* notification.pdf in Resources */,
-				3848DA032E13D3F700C015F3 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -657,7 +664,6 @@
 			files = (
 				38C9A77D2C7EC06C001D181E /* AppDelegate.swift in Sources */,
 				38C9A7A22C7F127B001D181E /* MainViewController.swift in Sources */,
-				38E589A52EB4A95B007D0BED /* QRCodeScannerViewController.swift in Sources */,
 				38D6AB232CF6F52B001584DF /* NotificationUserInfo.swift in Sources */,
 				38D6AB272CF70FDB001584DF /* WebViewController.swift in Sources */,
 				38C9A79B2C7F02BC001D181E /* NotificationViewController.swift in Sources */,
@@ -667,10 +673,12 @@
 				38D6AB2B2CF87421001584DF /* WKWebViewModel.swift in Sources */,
 				38DF52BF2C81C5E500B398F8 /* NormalNotification.swift in Sources */,
 				38DF52BE2C81C5E500B398F8 /* FirebaseNotification.swift in Sources */,
+				38FC0FAA2F1E642A0060715B /* QRCodeScannerViewController.swift in Sources */,
+				38FC0FAB2F1E642A0060715B /* QRCodeGeneratedViewController.swift in Sources */,
 				38BD55EC2E8BDCFE00BDFF01 /* TokenHelper.swift in Sources */,
+				38FC0FA72F1E4F900060715B /* Debug.swift in Sources */,
 				38D6AB252CF6FD36001584DF /* NotificationDetailViewController.swift in Sources */,
 				38D6AB292CF87382001584DF /* WKWebViewController.swift in Sources */,
-				38F83E0B2F1BD16C00C12345 /* QRCodeGeneratedViewController.swift in Sources */,
 				38F83E1C2F1BD65000C12345 /* QRContainerViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1236,6 +1244,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		38FC0FA32F1E4F4E0060715B /* XCLocalSwiftPackageReference "QRCodeFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = QRCodeFeature;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		383961C82D3E33A6008E1047 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -1351,6 +1366,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 38E589A62EB4ACC4007D0BED /* XCRemoteSwiftPackageReference "SnapKit" */;
 			productName = SnapKit;
+		};
+		38FC0FA42F1E4F4E0060715B /* QRCodeFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 38FC0FA32F1E4F4E0060715B /* XCLocalSwiftPackageReference "QRCodeFeature" */;
+			productName = QRCodeFeature;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

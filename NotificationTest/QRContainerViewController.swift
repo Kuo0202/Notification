@@ -22,8 +22,8 @@ final class QRContainerViewController: UIViewController {
         return control
     }()
 
-    private lazy var scannerViewController = QRCodeScannerController()
-    private lazy var generatedViewController = QRCodeGeneratedViewController(defaultText: defaultQRText)
+    private lazy var scannerViewController = QRCodeScannerViewController()
+    private lazy var generatedViewController = QRCodeGeneratedViewController(text: defaultQRText)
 
     private let defaultQRText = "您好，以下提供我的收款帳號\n香港3345678"
     private var currentMode: Mode = .scanner
@@ -176,6 +176,70 @@ final class QRContainerViewController: UIViewController {
                 UIApplication.shared.open(settingsURL, options: [:], completionHandler: nil)
             }
         }))
+        present(alert, animated: true)
+    }
+
+    private func presentManualQRCodeInput() {
+        let alert = UIAlertController(title: "輸入QRCode內容", message: nil, preferredStyle: .alert)
+        alert.addTextField { textField in
+            textField.placeholder = "請輸入要轉成QRCode的文字"
+        }
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
+        alert.addAction(UIAlertAction(title: "產生", style: .default, handler: { [weak self] _ in
+            guard
+                let self,
+                let text = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
+                text.isEmpty == false,
+                let image = QRCodeGeneratedViewController.generateQRCodeImage(from: text)
+            else {
+                self?.showToast(message: "內容不可為空")
+                return
+            }
+            self.generatedViewController.update(text: text, image: image)
+            self.segmentedControl.selectedSegmentIndex = Mode.myQR.rawValue
+            self.activateMode(.myQR)
+        }))
+
+        present(alert, animated: true)
+    }
+
+    private func handleScannerDetection(value: String) {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty == false else {
+            showScanAlert(title: "掃描結果", message: "未偵測到有效內容")
+            return
+        }
+
+        if let url = URL(string: trimmed), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) {
+            presentURLAlert(url: url)
+        } else {
+            showScanAlert(title: "掃描結果", message: "QRCode 結果為：\n\(trimmed)")
+        }
+    }
+
+    private func showScanAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "確定", style: .default) { [weak self] _ in
+            self?.scannerViewController.startScanningIfNeeded()
+        })
+        present(alert, animated: true)
+    }
+
+    private func presentURLAlert(url: URL) {
+        let alert = UIAlertController(title: "掃描到連結", message: url.absoluteString, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel) { [weak self] _ in
+            self?.scannerViewController.startScanningIfNeeded()
+        })
+        alert.addAction(UIAlertAction(title: "開啟", style: .default) { [weak self] _ in
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            self?.scannerViewController.startScanningIfNeeded()
+        })
+        present(alert, animated: true)
+    }
+
+    private func showToast(message: String) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "確定", style: .default))
         present(alert, animated: true)
     }
 
