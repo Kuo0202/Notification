@@ -54,6 +54,7 @@
 		38FC0FA72F1E4F900060715B /* Debug.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FC0FA62F1E4F810060715B /* Debug.swift */; };
 		38FC0FAA2F1E642A0060715B /* QRCodeScannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FC0FA62F1E63F70060715B /* QRCodeScannerViewController.swift */; };
 		38FC0FAB2F1E642A0060715B /* QRCodeGeneratedViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FC0FA72F1E63F70060715B /* QRCodeGeneratedViewController.swift */; };
+		38FC0FB12F2340010060715B /* QRCodeFeatureDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FC0FB02F2340010060715B /* QRCodeFeatureDemoViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -166,6 +167,7 @@
 		38FC0FA62F1E4F810060715B /* Debug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Debug.swift; sourceTree = "<group>"; };
 		38FC0FA62F1E63F70060715B /* QRCodeScannerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerViewController.swift; sourceTree = "<group>"; };
 		38FC0FA72F1E63F70060715B /* QRCodeGeneratedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeGeneratedViewController.swift; sourceTree = "<group>"; };
+		38FC0FB02F2340010060715B /* QRCodeFeatureDemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeFeatureDemoViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -322,6 +324,7 @@
 				38FC0FA62F1E63F70060715B /* QRCodeScannerViewController.swift */,
 				38FC0FA72F1E63F70060715B /* QRCodeGeneratedViewController.swift */,
 				38F83E1B2F1BD65000C12345 /* QRContainerViewController.swift */,
+				38FC0FB02F2340010060715B /* QRCodeFeatureDemoViewController.swift */,
 				38C9A7822C7EC06C001D181E /* Main.storyboard */,
 				38C9A7852C7EC06D001D181E /* Assets.xcassets */,
 				38C9A7872C7EC06D001D181E /* LaunchScreen.storyboard */,
@@ -680,6 +683,7 @@
 				38D6AB252CF6FD36001584DF /* NotificationDetailViewController.swift in Sources */,
 				38D6AB292CF87382001584DF /* WKWebViewController.swift in Sources */,
 				38F83E1C2F1BD65000C12345 /* QRContainerViewController.swift in Sources */,
+				38FC0FB12F2340010060715B /* QRCodeFeatureDemoViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

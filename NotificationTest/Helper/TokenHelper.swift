@@ -154,7 +154,7 @@ final class TokenSheetViewController: UIViewController {
         let monoFont = UIFont.monospacedSystemFont(ofSize: 13, weight: .regular)
 
         body.append(NSAttributedString(
-            string: "📱 APNs Token\n",
+            string: "APNs Token\n",
             attributes: [.font: UIFont.boldSystemFont(ofSize: 15),
                          .foregroundColor: UIColor.systemBlue]
         ))
@@ -163,7 +163,7 @@ final class TokenSheetViewController: UIViewController {
             attributes: [.font: monoFont, .foregroundColor: UIColor.label]
         ))
         body.append(NSAttributedString(
-            string: "🔑 FCM Token\n",
+            string: "FCM Token\n",
             attributes: [.font: UIFont.boldSystemFont(ofSize: 15),
                          .foregroundColor: UIColor.systemGreen]
         ))

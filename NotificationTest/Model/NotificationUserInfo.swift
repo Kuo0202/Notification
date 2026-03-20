@@ -44,26 +44,26 @@ struct NotificationUserInfo: Codable, CustomStringConvertible {
     
     var description: String {
         """
-        📱 Notification Data:
-        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        🔵 Basic Info:
-        • Push Type: \(pushType)
-        • Message ID: \(messageId)
-        • Direct URL: \(directUrl)
-        • FIDO Activate: \(fidoidActivate) (Bool: \(isFidoActivated))
+        Notification Data:
+        ----------------------------------
+        Basic Info:
+        - Push Type: \(pushType)
+        - Message ID: \(messageId)
+        - Direct URL: \(directUrl)
+        - FIDO Activate: \(fidoidActivate) (Bool: \(isFidoActivated))
         
-        🔵 FCM Info:
-        • GCM Message ID: \(gcmMessageId)
-        • Google Sender ID: \(googleSenderId)
-        • GCM FID: \(gcmFid)
-        • Google C.A.E: \(googleCAE)
+        FCM Info:
+        - GCM Message ID: \(gcmMessageId)
+        - Google Sender ID: \(googleSenderId)
+        - GCM FID: \(gcmFid)
+        - Google C.A.E: \(googleCAE)
         
-        🔵 Alert Content:
-        • Title: \(aps.alert.title)
-        • Subtitle: \(aps.alert.subtitle ?? "NULL")
-        • Body: \(aps.alert.body)
-        • Badge: \(aps.badge ?? 0)
-        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        Alert Content:
+        - Title: \(aps.alert.title)
+        - Subtitle: \(aps.alert.subtitle ?? "NULL")
+        - Body: \(aps.alert.body)
+        - Badge: \(aps.badge ?? 0)
+        ----------------------------------
         """
     }
 }

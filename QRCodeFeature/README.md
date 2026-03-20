@@ -1,16 +1,17 @@
 # QRCodeFeature
 
-純 UIKit、無第三方 UI 依賴的 QRCode 功能模組。套件聚焦「功能」本身：提供掃描服務、影像產生/解碼工具與僅包含四個角落的掃描框 View，讓每個 App 都能打造自家風格的 UI。
+本套件為純 UIKit、無第三方 UI 依賴的 QRCode 功能模組。模組以功能層為核心，提供掃描服務、影像產生與解碼工具，以及僅包含四個角落的掃描框 View，便於各專案依需求實作自訂介面。
 
-## 功能特色
-- ✅ **相機掃描核心 (`QRCodeScannerService`)**：管理 AVCaptureSession、相機權限、啟動/停止，以及 QRCode 偵測結果與邊界資訊。
-- ✅ **影像工具 (`QRCodeImageProcessor`)**：一行產生 QR 圖，或從 `UIImage` 解析出內嵌文字/URL。
-- ✅ **唯一 UI 元件 (`QRCodeScanFrameView`)**：只畫出四個角與遮罩，方便放在任意自訂畫面上。
-- ✅ **iOS 12+ 相容**：僅使用 UIKit / AVFoundation，無需 SnapKit 或其他第三方。
+## 功能說明
+- **相機掃描核心 (`QRCodeScannerService`)**：管理 `AVCaptureSession`、相機權限、啟動與停止流程，並回傳 QRCode 結果與邊界資訊。
+- **影像工具 (`QRCodeImageProcessor`)**：產生 QRCode 影像，或自 `UIImage` 解析內嵌文字/URL。
+- **掃描框元件 (`QRCodeScanFrameView`)**：僅繪製四角與遮罩，可直接整合至任意自訂掃描畫面。
+- **除錯日誌 (`QRCodeLogger`)**：在 Debug 組態輸出關鍵流程紀錄（初始化、權限、掃描、ROI 更新等）。
+- **平台相容性**：支援 iOS 12 以上，僅依賴 UIKit 與 AVFoundation。
 
 ## 系統需求
 - iOS 12.0 以上
-- Xcode 16（Swift 6.2 toolchain）
+- `swift-tools-version: 6.2`（見 `Package.swift`）
 
 ## 安裝
 1. 在 Xcode 選擇 **File > Add Packages...**。
@@ -18,10 +19,11 @@
 3. 在對話框勾選要連結的 target，按下 **Add Package**。
 4. 在需要的檔案 `import QRCodeFeature`。
 
-## 快速開始
-### 1. 以自訂 UI 建立掃描功能
+## 使用方式
+### 1. 以自訂介面建立掃描功能
 ```swift
 import QRCodeFeature
+import UIKit
 
 final class MyScannerViewController: UIViewController {
     private let scannerService = QRCodeScannerService()
@@ -40,14 +42,31 @@ final class MyScannerViewController: UIViewController {
 
         scannerService.requestCameraPermission { [weak self] granted in
             guard let self, granted else { return }
-            try? self.scannerService.configureSession()
+            do {
+                try self.scannerService.configureSession()
+            } catch {
+                print("初始化掃描器失敗:", error)
+                return
+            }
             if let layer = self.scannerService.previewLayer {
                 self.previewView.layer.insertSublayer(layer, at: 0)
                 layer.frame = self.previewView.bounds
             }
-            self.scannerService.updateRegionOfInterest(using: self.scanFrameView.focusRect)
             self.scannerService.startRunning()
         }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        scannerService.previewLayer?.frame = previewView.bounds
+        // 若掃描框不在 previewView 同一座標系，請先 convert 再更新 ROI
+        let focusRect = scanFrameView.convert(scanFrameView.focusRect, to: previewView)
+        scannerService.updateRegionOfInterest(using: focusRect)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        scannerService.stopRunning()
     }
 }
 
@@ -62,7 +81,7 @@ extension MyScannerViewController: QRCodeScannerServiceDelegate {
 }
 ```
 
-### 2. 產生 / 解碼 QRCode 影像
+### 2. 產生與解碼 QRCode 影像
 ```swift
 import QRCodeFeature
 
@@ -70,6 +89,22 @@ let qrImage = QRCodeImageProcessor.generateImage(from: "付款編號 123456")
 if let decoded = QRCodeImageProcessor.decode(from: someUIImage) {
     print("照片中的內容：", decoded)
 }
+```
+
+## 偵測區域與相關設定
+- `QRCodeScanFrameView.focusRect`：目前掃描框矩形，通常可視為預期偵測區。
+- `QRCodeScanFrameView.setFocusRect(_:)`：可直接指定掃描框位置與尺寸；傳入 `nil` 則改回比例模式。
+- `QRCodeScanFrameStyle.focusSideLengthRatio`：比例模式下的焦點區邊長比例（會限制在 `0.2...0.9`）。
+- `QRCodeScannerService.updateRegionOfInterest(using:)`：設定實際偵測區（ROI），請傳入與 `previewLayer` 同座標系的矩形。
+
+### 建議對齊方式
+```swift
+// scanRect 為你的可視掃描框。
+scanFrameView.setFocusRect(scanRect)
+
+// 將同一個矩形轉到 previewLayer 座標，再更新 ROI。
+let roiRect = scanFrameView.convert(scanRect, to: previewView)
+scannerService.updateRegionOfInterest(using: roiRect)
 ```
 
 ## 重要型別一覽
@@ -81,10 +116,15 @@ if let decoded = QRCodeImageProcessor.decode(from: someUIImage) {
 | `QRCodeScanFrameView` | 僅包含四個角與遮罩的 View，可放在自訂掃描畫面中並透過 `focusRect` 設定 ROI。 |
 | `QRCodeImageProcessor` | `generateImage(from:scale:)` 產生 QR 圖、`decode(from:)` 從 `UIImage` 解析文字。 |
 
-## 權限與相容性
+## 權限與相容性說明
 - 相機：使用 `requestCameraPermission` 取得授權後再呼叫 `configureSession`。若未授權可導向設定頁。
 - 相簿：套件不直接開啟相簿，但可搭配 `UIImagePickerController`，再用 `QRCodeImageProcessor.decode` 解析。
-- SF Symbols：模組本身不帶任何按鈕或圖示；若在自訂 UI 使用 SF Symbols，請自行判斷 iOS 13 以上，iOS 12 可改顯示文字/自訂圖片。
+- SF Symbols：模組本身不包含按鈕或圖示；若專案 UI 使用 SF Symbols，請於 iOS 13 以上啟用，iOS 12 建議改用文字或自訂圖片。
+
+## 除錯日誌
+- QRCodeFeature 內建 Debug 日誌，格式為：`[QRCodeFeature] 檔名:行號 函式 - 訊息`。
+- Release 組態不輸出日誌。
+- 常見事件包含：相機權限狀態、Session 啟停、ROI 更新、QRCode 偵測、影像產生與解碼結果。
 
 ## 版本規劃
 - **v0.x**：API 仍可能調整，建議以固定 commit 追蹤。
@@ -95,7 +135,7 @@ if let decoded = QRCodeImageProcessor.decode(from: someUIImage) {
 
 ## 貢獻指南
 1. Fork 或在本地建立分支。
-2. 執行 `swift test`（目前為空，但可確保專案可建置）。
+2. 執行 `swift test`（目前僅有 placeholder 測試，但可先確保套件可建置）。
 3. 提交 PR 時說明變更內容與測試方式。
 
 ## 授權

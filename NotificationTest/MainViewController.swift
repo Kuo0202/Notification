@@ -112,12 +112,9 @@ class MainViewController: UIViewController {
     }
     
     @IBAction func scanButtonTapped(_ sender: Any) {
-        let container = QRContainerViewController()
-        let navigationController = UINavigationController(rootViewController: container)
-        navigationController.modalPresentationStyle = .fullScreen
-        navigationController.navigationBar.tintColor = .white
-        navigationController.navigationBar.barStyle = .black
-        present(navigationController, animated: false)
+        let container = QRCodeFeatureDemoViewController()
+        container.modalPresentationStyle = .fullScreen
+        present(container, animated: false)
     }
     
 
