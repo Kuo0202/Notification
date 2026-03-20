@@ -112,7 +112,7 @@ class MainViewController: UIViewController {
     }
     
     @IBAction func scanButtonTapped(_ sender: Any) {
-        let container = 還()
+        let container = QRContainerViewController()
         let navigationController = UINavigationController(rootViewController: container)
         navigationController.modalPresentationStyle = .fullScreen
         navigationController.navigationBar.tintColor = .white
