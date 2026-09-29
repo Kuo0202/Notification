@@ -26,8 +26,13 @@ public final class QRCodeScannerService: NSObject {
         super.init()
     }
 
+    private func notifyFailure(_ error: Error) {
+        delegate?.scannerService(self, didFail: error)
+    }
+
     /// 申請相機權限。
-    public func requestCameraPermission(completion: @escaping (Bool) -> Void) {
+    @MainActor
+    public func requestCameraPermission(completion: @escaping @MainActor (Bool) -> Void) {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
         QRCodeLogger.log("Camera permission status: \(status.rawValue)")
         switch status {
@@ -54,6 +59,7 @@ public final class QRCodeScannerService: NSObject {
         }
         guard let videoDevice = AVCaptureDevice.default(for: .video) else {
             QRCodeLogger.log("No video device available")
+            notifyFailure(.cameraUnavailable)
             throw Error.cameraUnavailable
         }
 
@@ -71,11 +77,13 @@ public final class QRCodeScannerService: NSObject {
             session.addInput(input)
             applyPreferredDeviceConfiguration(on: videoDevice)
         } catch {
+            notifyFailure(.configurationFailed)
             throw Error.configurationFailed
         }
 
         let metadataOutput = AVCaptureMetadataOutput()
         guard session.canAddOutput(metadataOutput) else {
+            notifyFailure(.configurationFailed)
             throw Error.configurationFailed
         }
         session.addOutput(metadataOutput)
@@ -142,9 +150,6 @@ public final class QRCodeScannerService: NSObject {
         QRCodeLogger.log("Updated ROI: \(converted)")
     }
 
-    public func resetRegionOfInterest() {
-        metadataOutput?.rectOfInterest = CGRect(x: 0, y: 0, width: 1, height: 1)
-    }
 }
 
 extension QRCodeScannerService: AVCaptureMetadataOutputObjectsDelegate {

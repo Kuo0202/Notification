@@ -14,7 +14,7 @@ public struct QRCodeScanFrameStyle: Equatable {
     public var cornerWidth: CGFloat
     /// 四角轉角圓角半徑。
     public var cornerRadius: CGFloat
-    /// 以比例計算焦點區邊長（僅在未指定明確 focusRect 時生效）。
+    /// 以比例計算焦點區邊長（僅在未指定明確 focusRect 時生效，預設 1 代表使用整個掃描框）。
     public var focusSideLengthRatio: CGFloat
 
     public init(
@@ -24,7 +24,7 @@ public struct QRCodeScanFrameStyle: Equatable {
         cornerLength: CGFloat = 40,
         cornerWidth: CGFloat = 8,
         cornerRadius: CGFloat = 8,
-        focusSideLengthRatio: CGFloat = 0.6
+        focusSideLengthRatio: CGFloat = 1
     ) {
         self.overlayColor = overlayColor
         self.overlayAlpha = overlayAlpha
@@ -32,7 +32,7 @@ public struct QRCodeScanFrameStyle: Equatable {
         self.cornerLength = cornerLength
         self.cornerWidth = cornerWidth
         self.cornerRadius = cornerRadius
-        self.focusSideLengthRatio = max(0.2, min(focusSideLengthRatio, 0.9))
+        self.focusSideLengthRatio = max(0.2, min(focusSideLengthRatio, 1))
     }
 
     /// 預設掃描框樣式（40x40、線寬 8、轉角 8）。

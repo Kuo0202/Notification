@@ -33,3 +33,8 @@ xcuserdata/
 
 # Secrets
 **/GoogleService-Info.plist
+push-console/public/console-config.js
+push-console/.dev.vars*
+push-console/.secrets/
+push-console/**/node_modules/
+push-console/.wrangler/

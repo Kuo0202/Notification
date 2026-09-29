@@ -1,5 +1,5 @@
-import AVFoundation
 import AudioToolbox
+import AVFoundation
 import Photos
 import QRCodeFeature
 import UIKit
@@ -14,10 +14,9 @@ final class QRCodeFeatureDemoViewController: UIViewController {
     private let scannerService = QRCodeScannerService()
     private let scanFrameHorizontalInset: CGFloat = 20
     private let scanFrameFixedHeight: CGFloat = 280
-    private let roiPadding: CGFloat = 16
 
     private let previewContainerView = UIView()
-    private let scanAreaContainerView = UIView()
+    private let scanRectOutlineView = UIView()
     private let scanFrameView = QRCodeScanFrameView(
         style: QRCodeScanFrameStyle(
             overlayColor: .clear,
@@ -25,8 +24,7 @@ final class QRCodeFeatureDemoViewController: UIViewController {
             cornerColor: UIColor.qrAccent,
             cornerLength: 40,
             cornerWidth: 8,
-            cornerRadius: 8,
-            focusSideLengthRatio: 0.86
+            cornerRadius: 8
         )
     )
 
@@ -100,16 +98,8 @@ final class QRCodeFeatureDemoViewController: UIViewController {
         if let previewLayer = scannerService.previewLayer {
             previewLayer.frame = previewContainerView.bounds
         }
-        let frameWidth = scanAreaContainerView.bounds.width - (scanFrameHorizontalInset * 2)
-        guard frameWidth > 0 else { return }
-        let frameHeight = min(scanFrameFixedHeight, scanAreaContainerView.bounds.height)
-        let frameY = (scanAreaContainerView.bounds.height - frameHeight) / 2
-        let scanRect = CGRect(x: scanFrameHorizontalInset, y: frameY, width: frameWidth, height: frameHeight)
-        let expandedRect = scanRect.insetBy(dx: -roiPadding, dy: -roiPadding).intersection(scanAreaContainerView.bounds)
-
-        // 視覺掃描框固定為 scanRect，ROI 外擴一點以保留 QRCode 安全邊界。
-        scanFrameView.setFocusRect(scanRect)
-        let roiRect = scanFrameView.convert(expandedRect, to: previewContainerView)
+        guard scanFrameView.bounds.isEmpty == false else { return }
+        let roiRect = view.convert(scanFrameView.frame, to: previewContainerView)
         scannerService.updateRegionOfInterest(using: roiRect)
     }
 
@@ -146,15 +136,19 @@ final class QRCodeFeatureDemoViewController: UIViewController {
         tabStackView.translatesAutoresizingMaskIntoConstraints = false
         modeContainerView.addSubview(tabStackView)
 
-        scanAreaContainerView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scanAreaContainerView)
+        scanRectOutlineView.isUserInteractionEnabled = false
+        scanRectOutlineView.backgroundColor = .clear
+        scanRectOutlineView.layer.borderColor = UIColor.red.withAlphaComponent(0.9).cgColor
+        scanRectOutlineView.layer.borderWidth = 1.5
+        scanRectOutlineView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scanRectOutlineView)
 
         scanFrameView.translatesAutoresizingMaskIntoConstraints = false
-        scanAreaContainerView.addSubview(scanFrameView)
+        view.addSubview(scanFrameView)
 
         myAccountContainerView.translatesAutoresizingMaskIntoConstraints = false
         myAccountContainerView.isHidden = true
-        scanAreaContainerView.addSubview(myAccountContainerView)
+        view.addSubview(myAccountContainerView)
 
         myAccountImageView.translatesAutoresizingMaskIntoConstraints = false
         myAccountImageView.backgroundColor = .white
@@ -203,20 +197,22 @@ final class QRCodeFeatureDemoViewController: UIViewController {
             actionButtonsStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -52),
             actionButtonsStackView.heightAnchor.constraint(equalToConstant: 72),
 
-            scanAreaContainerView.topAnchor.constraint(equalTo: modeContainerView.bottomAnchor, constant: 36),
-            scanAreaContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scanAreaContainerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scanAreaContainerView.bottomAnchor.constraint(equalTo: actionButtonsStackView.topAnchor, constant: -30),
+            myAccountContainerView.topAnchor.constraint(equalTo: modeContainerView.bottomAnchor, constant: 112),
+            myAccountContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            myAccountContainerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            myAccountContainerView.bottomAnchor.constraint(equalTo: actionButtonsStackView.topAnchor, constant: -30),
 
-            scanFrameView.topAnchor.constraint(equalTo: scanAreaContainerView.topAnchor),
-            scanFrameView.leadingAnchor.constraint(equalTo: scanAreaContainerView.leadingAnchor),
-            scanFrameView.trailingAnchor.constraint(equalTo: scanAreaContainerView.trailingAnchor),
-            scanFrameView.bottomAnchor.constraint(equalTo: scanAreaContainerView.bottomAnchor),
+            scanFrameView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: scanFrameHorizontalInset),
+            scanFrameView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -scanFrameHorizontalInset),
+            scanFrameView.centerYAnchor.constraint(equalTo: myAccountContainerView.centerYAnchor),
+            scanFrameView.heightAnchor.constraint(equalToConstant: scanFrameFixedHeight),
+            scanFrameView.topAnchor.constraint(greaterThanOrEqualTo: myAccountContainerView.topAnchor),
+            scanFrameView.bottomAnchor.constraint(lessThanOrEqualTo: myAccountContainerView.bottomAnchor),
 
-            myAccountContainerView.topAnchor.constraint(equalTo: scanAreaContainerView.topAnchor),
-            myAccountContainerView.leadingAnchor.constraint(equalTo: scanAreaContainerView.leadingAnchor),
-            myAccountContainerView.trailingAnchor.constraint(equalTo: scanAreaContainerView.trailingAnchor),
-            myAccountContainerView.bottomAnchor.constraint(equalTo: scanAreaContainerView.bottomAnchor),
+            scanRectOutlineView.topAnchor.constraint(equalTo: scanFrameView.topAnchor),
+            scanRectOutlineView.leadingAnchor.constraint(equalTo: scanFrameView.leadingAnchor),
+            scanRectOutlineView.trailingAnchor.constraint(equalTo: scanFrameView.trailingAnchor),
+            scanRectOutlineView.bottomAnchor.constraint(equalTo: scanFrameView.bottomAnchor),
 
             myAccountImageView.centerXAnchor.constraint(equalTo: myAccountContainerView.centerXAnchor),
             myAccountImageView.centerYAnchor.constraint(equalTo: myAccountContainerView.centerYAnchor, constant: -22),
@@ -275,6 +271,7 @@ final class QRCodeFeatureDemoViewController: UIViewController {
 
         let applyVisibility = {
             let scannerVisible = self.mode == .scanner
+            self.scanRectOutlineView.alpha = scannerVisible ? 1 : 0
             self.scanFrameView.alpha = scannerVisible ? 1 : 0
             self.myAccountContainerView.isHidden = scannerVisible
             self.actionButtonsStackView.alpha = scannerVisible ? 1 : 0
@@ -439,7 +436,8 @@ final class QRCodeFeatureDemoViewController: UIViewController {
 
         if let url = URL(string: trimmed),
            let scheme = url.scheme?.lowercased(),
-           scheme == "http" || scheme == "https" {
+           scheme == "http" || scheme == "https"
+        {
             let alert = UIAlertController(title: "掃描到連結", message: url.absoluteString, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "取消", style: .cancel) { [weak self] _ in
                 self?.qrCodeBoundsView.removeFromSuperview()

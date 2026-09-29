@@ -10,10 +10,38 @@ import UIKit
 // MARK: - Singleton：集中存 Token + 彈出 Sheet
 final class TokenHelper {
     static let shared = TokenHelper()
-    private init() {}
 
-    var apnsToken: String?
-    var fcmToken: String?
+    private enum StorageKey {
+        static let apnsToken = "notificationTest.apnsToken"
+        static let fcmToken = "notificationTest.fcmToken"
+    }
+
+    private let defaults: UserDefaults
+
+    /// These are registration identifiers rather than user credentials. Keeping the
+    /// latest values across a relaunch makes it practical to copy them into the
+    /// test console without having to wait for a new registration callback.
+    var apnsToken: String? {
+        didSet { store(apnsToken, forKey: StorageKey.apnsToken) }
+    }
+
+    var fcmToken: String? {
+        didSet { store(fcmToken, forKey: StorageKey.fcmToken) }
+    }
+
+    private init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        apnsToken = defaults.string(forKey: StorageKey.apnsToken)
+        fcmToken = defaults.string(forKey: StorageKey.fcmToken)
+    }
+
+    private func store(_ token: String?, forKey key: String) {
+        if let token, !token.isEmpty {
+            defaults.set(token, forKey: key)
+        } else {
+            defaults.removeObject(forKey: key)
+        }
+    }
 
     func presentTokenSheet(from presenter: UIViewController) {
         let vc = TokenSheetViewController(apnsToken: apnsToken, fcmToken: fcmToken)

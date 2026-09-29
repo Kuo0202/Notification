@@ -1,0 +1,7 @@
+name = "notificationtest-push-console"
+compatibility_date = "2026-09-10"
+pages_build_output_dir = "./public"
+
+[vars]
+FIREBASE_PROJECT_ID = "notification-6cb82"
+FIREBASE_DATABASE_URL = "https://notification-6cb82-default-rtdb.firebaseio.com"

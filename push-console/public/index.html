@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="NotificationTest 的私人 FCM 推播測試後台">
+    <title>NotificationTest Push Console</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="console-config.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <p class="eyebrow">PRIVATE FCM LAB</p>
+        <div class="header-row">
+          <div>
+            <h1>NotificationTest Push Console</h1>
+            <p class="lede">完全控制 FCM 的 <code>ApnsConfig</code>、<code>AndroidConfig</code> 與 App 專屬 <code>CustomPushBody</code>。</p>
+          </div>
+          <div class="account">
+            <span id="account-name">尚未登入</span>
+            <button id="sign-in" class="secondary">以 Google 登入</button>
+            <button id="sign-out" class="secondary" hidden>登出</button>
+          </div>
+        </div>
+      </header>
+
+      <section id="setup-notice" class="notice" hidden></section>
+
+      <form id="push-form" hidden>
+        <section class="card">
+          <div class="card-title"><h2>已註冊 iOS 裝置</h2><button id="refresh-devices" type="button" class="secondary">重新整理</button></div>
+          <div id="device-list" class="device-list" aria-live="polite">登入後讀取 Firebase 裝置清單。</div>
+          <p id="device-status" class="hint">App 會將最新 FCM token 註冊到 Firebase Realtime Database；此網頁只取得裝置名稱與識別碼，不會取得 token。</p>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><h2>推播標題與內容</h2><span class="pill">自動同步</span></div>
+          <div class="grid two">
+            <label for="push-title"><code>pushTitle</code><input id="push-title" type="text" maxlength="2000" placeholder="推播標題"></label>
+            <label for="push-content"><code>pushContent</code><input id="push-content" type="text" maxlength="2000" placeholder="推播內容"></label>
+          </div>
+          <p id="push-mapping-status" class="hint" role="status">填入後會同步到 iOS <code>aps.alert.title</code>／<code>body</code>，以及 CustomPushBody 的 <code>androidPush.androidTitle</code>／<code>androidBody</code>。</p>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><h2>APNs Headers</h2><span class="pill ios">ApnsConfig.headers</span></div>
+          <p class="hint">每個 key 都要先勾選才會送出。FCM 會代管 <code>:method</code>、<code>:path</code>、<code>authorization</code>，因此不提供覆寫，其他 Apple 可設定 headers 全列於此。</p>
+          <div id="headers-options" class="option-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><h2>APNs <code>aps</code></h2><span class="pill ios">ApnsConfig.payload.aps</span></div>
+          <p class="hint">每個 Apple 官方 key 勾選後才寫入 <code>aps</code>。未勾選的 key 不會被後端補上預設值。</p>
+
+          <div class="compound-option">
+            <div class="compound-heading"><label class="compound-title"><input id="aps-alert-enabled" type="checkbox"> <code>alert</code> — 顯示通知內容</label><button id="aps-alert-info" type="button" class="info-button" aria-label="alert 的官方欄位說明" title="alert 的官方欄位說明">i</button></div>
+            <div id="alert-options" class="compound-content" hidden>
+              <label>格式<select id="alert-mode"><option value="dictionary">Dictionary（可逐一選 alert key）</option><option value="string">String（系統作為 body 顯示）</option></select></label>
+              <label id="alert-string-field" hidden>alert string<input id="alert-string" maxlength="2000" placeholder="Alert 文字"></label>
+              <div id="alert-dictionary-options" class="option-grid compact"></div>
+            </div>
+          </div>
+
+          <div class="compound-option">
+            <div class="compound-heading"><label class="compound-title"><input id="aps-sound-enabled" type="checkbox"> <code>sound</code> — 一般或 critical sound</label><button id="aps-sound-info" type="button" class="info-button" aria-label="sound 的官方欄位說明" title="sound 的官方欄位說明">i</button></div>
+            <div id="sound-options" class="compound-content" hidden>
+              <label>格式<select id="sound-mode"><option value="string">String（default 或 App 內音檔名）</option><option value="critical">Dictionary（critical sound）</option></select></label>
+              <label id="sound-string-field">sound string<input id="sound-string" maxlength="256" value="default"></label>
+              <div id="critical-sound-options" class="option-grid compact" hidden></div>
+            </div>
+          </div>
+
+          <div id="aps-options" class="option-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><div class="title-with-info"><h2>Android</h2><button id="android-config-info" type="button" class="info-button" aria-label="AndroidConfig 的官方欄位說明" title="AndroidConfig 的官方欄位說明">i</button></div><span class="pill">AndroidConfig</span></div>
+          <label class="compound-title"><input id="android-enabled" type="checkbox"> 送出 AndroidConfig</label>
+          <div id="android-options" class="compound-content" hidden>
+            <p class="hint">使用 Firebase Admin Node 官方 camelCase key；每個欄位未勾選就完全不帶。後台會在送往 FCM HTTP v1 前自動轉為其 wire 格式，因此 <code>ttl</code> 仍以 Admin SDK 定義的毫秒輸入。</p>
+            <div id="android-config-options" class="option-grid"></div>
+
+            <div class="compound-option">
+              <div class="compound-heading"><label class="compound-title"><input id="android-notification-enabled" type="checkbox"> <code>notification</code> — AndroidNotification</label><button id="android-notification-info" type="button" class="info-button" aria-label="AndroidNotification 的官方欄位說明" title="AndroidNotification 的官方欄位說明">i</button></div>
+              <div id="android-notification-panel" class="compound-content" hidden>
+                <div id="android-notification-options" class="option-grid"></div>
+                <div class="compound-option">
+                  <div class="compound-heading"><label class="compound-title"><input id="android-light-settings-enabled" type="checkbox"> <code>lightSettings</code> — LED 設定</label><button id="android-light-settings-info" type="button" class="info-button" aria-label="LightSettings 的官方欄位說明" title="LightSettings 的官方欄位說明">i</button></div>
+                  <div id="android-light-settings-panel" class="compound-content" hidden>
+                    <p class="hint">三個欄位皆為必填；設定時會優先於 <code>defaultLightSettings</code>。</p>
+                    <div id="android-light-settings-options" class="option-grid compact"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="compound-option">
+              <div class="compound-heading"><label class="compound-title"><input id="android-fcm-options-enabled" type="checkbox"> <code>fcmOptions</code> — AndroidFcmOptions</label><button id="android-fcm-options-info" type="button" class="info-button" aria-label="AndroidFcmOptions 的官方欄位說明" title="AndroidFcmOptions 的官方欄位說明">i</button></div>
+              <div id="android-fcm-options-panel" class="compound-content" hidden>
+                <div id="android-fcm-options" class="option-grid compact"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><div class="title-with-info"><h2>CustomPushBody</h2><button id="custom-push-body-info" type="button" class="info-button" aria-label="CustomPushBody 的官方欄位說明" title="CustomPushBody 的官方欄位說明">i</button></div><span id="custom-size" class="pill">0 bytes</span></div>
+          <label for="custom-push-body">App 專屬 data JSON object</label>
+          <textarea id="custom-push-body" rows="10" spellcheck="false">{
+  "pushData": "{\"tid\":\"123456787\"}",
+  "pushType": "creditcard",
+  "androidPush": {
+    "androidTitle": "",
+    "androidBody": ""
+  }
+}</textarea>
+          <p class="hint">此欄位的名稱只是 Console UI；內容會直接寫到 FCM <code>data</code>，iOS 收到時是在 <code>aps</code> 同層的自訂 key。primitive 會轉為字串，object／array 會自動 JSON 序列化為字串。<code>androidPush</code> 適用於 Android App 自行建立通知，因此 Android 的系統 <code>notification.title</code>／<code>body</code> 不會取代它。</p>
+          <button type="button" id="load-custom-example" class="text-button">載入信用卡 Android 自訂推播範例</button>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><h2>成功發送格式</h2><span class="pill">最近 3 筆</span></div>
+          <div id="successful-format-list" class="saved-format-list" aria-live="polite">尚無成功發送格式。</div>
+          <p id="successful-format-status" class="hint" role="status">只會在所有選取裝置成功後同步至 Firebase；以目前登入帳號為範圍，不包含裝置選取或 FCM token。第 4 筆會自動移除最舊的一筆。</p>
+        </section>
+
+        <section class="card preview-card">
+          <div class="card-title"><h2>後台送出設定預覽</h2><span class="pill">Browser → /api/send</span></div>
+          <pre id="payload-preview">{}</pre>
+        </section>
+
+        <section class="card preview-card">
+          <div class="card-title"><h2>實際 FCM HTTP v1 Request</h2><span class="pill">後端 → FCM</span></div>
+          <pre id="fcm-request-preview">{}</pre>
+          <p class="hint">這是後端轉換後實際呼叫 <code>messages:send</code> 的 body。每台勾選裝置會各送一個 request；為了安全，FCM registration token 不會顯示在瀏覽器中。</p>
+        </section>
+
+        <section class="card preview-card">
+          <div class="card-title"><h2>iOS App 收到的 raw userInfo 預覽</h2><span class="pill ios">iPhone</span></div>
+          <pre id="ios-user-info-preview">{}</pre>
+          <p class="hint">此處顯示可由目前設定確定推導的 iOS payload。APNs headers 與 AndroidConfig 不會送到 iPhone；<code>gcm.message_id</code>、<code>google.c.*</code> 等欄位由 FCM 在實際傳送時動態加入，因此只以佔位字串表示。</p>
+        </section>
+
+        <section class="card preview-card">
+          <div class="card-title"><h2>FCM HTTP v1 Response</h2><span class="pill">FCM → 後端</span></div>
+          <pre id="fcm-response-preview">尚未發送。</pre>
+          <p class="hint">發送後會保留每台裝置 FCM 實際回傳的 HTTP status 與 JSON response。成功時通常包含 <code>name</code>；失敗時會保留 FCM 的 <code>error</code> 內容。FCM token 不會出現在這裡。</p>
+        </section>
+
+        <div class="actions">
+          <button id="send" type="submit">發送測試推播</button>
+          <span id="send-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <section id="result" class="card result" hidden aria-live="polite"></section>
+    </main>
+    <dialog id="parameter-info-dialog" class="info-dialog" aria-labelledby="parameter-info-title">
+      <div class="info-dialog-header"><h2 id="parameter-info-title"></h2><button id="parameter-info-close" type="button" class="info-dialog-close" aria-label="關閉說明">×</button></div>
+      <section><h3>English</h3><p id="parameter-info-english"></p></section>
+      <section><h3>繁體中文</h3><p id="parameter-info-chinese"></p></section>
+      <a id="parameter-info-source" target="_blank" rel="noreferrer">查看官方文件 ↗</a>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

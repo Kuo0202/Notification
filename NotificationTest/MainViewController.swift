@@ -20,6 +20,29 @@ class MainViewController: UIViewController {
     @IBOutlet var deleteFCMTokenButton: UIButton!
     @IBOutlet var createFCMTokenButton: UIButton!
     @IBOutlet var systemNotificationSwitch: UISwitch!
+
+    private lazy var testExpandButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        if #available(iOS 15.0, *) {
+            var config = UIButton.Configuration.filled()
+            config.title = "測試展開"
+            config.baseForegroundColor = .white
+            config.baseBackgroundColor = .systemBlue
+            config.cornerStyle = .medium
+            config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14)
+            button.configuration = config
+        } else {
+            button.setTitle("測試展開", for: .normal)
+            button.setTitleColor(.white, for: .normal)
+            button.backgroundColor = .systemBlue
+            button.layer.cornerRadius = 10
+            button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 14, bottom: 10, right: 14)
+        }
+        button.addTarget(self, action: #selector(handleTestExpandTapped), for: .touchUpInside)
+        return button
+    }()
+
     override func viewDidLoad() {
         super.viewDidLoad()
         //
@@ -91,6 +114,7 @@ class MainViewController: UIViewController {
         }
 
         imageVIew.animate(withGIFNamed: "gif3", loopBlock: {})
+        setupTestExpandButton()
     }
 
     @objc func billingSwitchChanged() {
@@ -115,6 +139,21 @@ class MainViewController: UIViewController {
         let container = QRCodeFeatureDemoViewController()
         container.modalPresentationStyle = .fullScreen
         present(container, animated: false)
+    }
+
+    private func setupTestExpandButton() {
+        view.addSubview(testExpandButton)
+        NSLayoutConstraint.activate([
+            testExpandButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            testExpandButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+        ])
+    }
+
+    @objc private func handleTestExpandTapped() {
+        let scanner = QRScannerViewController()
+        scanner.delegate = self
+        scanner.modalPresentationStyle = .fullScreen
+        present(scanner, animated: true)
     }
     
 
@@ -143,6 +182,16 @@ class MainViewController: UIViewController {
                 print("成功刪除 FCM token")
             }
         }
+    }
+}
+
+extension MainViewController: QRScannerViewControllerDelegate {
+    func qrScannerDidCancel() {
+        print("QRScanner closed")
+    }
+
+    func qrScanner(didScanCode code: String) {
+        print("QRScanner scanned: \(code)")
     }
 }
 
@@ -257,22 +306,9 @@ extension MainViewController {
 
     //
     func handlePush(userInfo: [AnyHashable: Any]) {
-        do {
-            let notificationData = try NotificationUserInfo.parse(from: userInfo)
-
-            let detailVC = NotificationDetailViewController(notificationData: notificationData)
-            let navController = UINavigationController(rootViewController: detailVC)
-
-            // Access alert content
-            print("Alert Title:", notificationData.aps.alert.title)
-            print("Alert Body:", notificationData.aps.alert.body)
-
-            //
-            present(navController, animated: true)
-
-        } catch {
-            print("Error parsing notification:", error)
-        }
+        let detailVC = NotificationDetailViewController(userInfo: userInfo)
+        let navController = UINavigationController(rootViewController: detailVC)
+        present(navController, animated: true)
     }
 
     // 處理接收到的推播

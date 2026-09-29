@@ -93,18 +93,20 @@ if let decoded = QRCodeImageProcessor.decode(from: someUIImage) {
 
 ## 偵測區域與相關設定
 - `QRCodeScanFrameView.focusRect`：目前掃描框矩形，通常可視為預期偵測區。
-- `QRCodeScanFrameView.setFocusRect(_:)`：可直接指定掃描框位置與尺寸；傳入 `nil` 則改回比例模式。
-- `QRCodeScanFrameStyle.focusSideLengthRatio`：比例模式下的焦點區邊長比例（會限制在 `0.2...0.9`）。
+- `QRCodeScanFrameStyle.focusSideLengthRatio`：比例模式下的焦點區邊長比例（會限制在 `0.2...1`，預設為 `1`）。
 - `QRCodeScannerService.updateRegionOfInterest(using:)`：設定實際偵測區（ROI），請傳入與 `previewLayer` 同座標系的矩形。
+- `QRCodeScanFrameView` 的四角標記以 `focusRect` 四個角為錨點繪製，建議用同一個矩形設定視覺框與 ROI。
 
 ### 建議對齊方式
 ```swift
-// scanRect 為你的可視掃描框。
-scanFrameView.setFocusRect(scanRect)
-
-// 將同一個矩形轉到 previewLayer 座標，再更新 ROI。
-let roiRect = scanFrameView.convert(scanRect, to: previewView)
+// scanFrameView 本身就是你的可視掃描框。
+// 將掃描框矩形轉到 previewLayer 座標，再更新 ROI。
+let roiRect = scanFrameView.superview?.convert(scanFrameView.frame, to: previewView) ?? .zero
 scannerService.updateRegionOfInterest(using: roiRect)
+
+// 若希望提高容錯，可在業務層先外擴矩形再設定 ROI。
+// let expanded = scanFrameView.frame.insetBy(dx: -padding, dy: -padding)
+// let roiRect = scanFrameView.superview?.convert(expanded, to: previewView) ?? .zero
 ```
 
 ## 重要型別一覽
@@ -113,7 +115,7 @@ scannerService.updateRegionOfInterest(using: roiRect)
 | `QRCodeScannerService` | 建立/管理 `AVCaptureSession`，提供權限申請、啟動/停止與掃描結果回調。 |
 | `QRCodeScannerServiceDelegate` | 接收掃描出的字串與轉換後的 `bounds`，並取得錯誤狀態。 |
 | `QRCodeScanFrameStyle` | 定義掃描框遮罩顏色、角落長度/粗細/圓角與聚焦區域比例。 |
-| `QRCodeScanFrameView` | 僅包含四個角與遮罩的 View，可放在自訂掃描畫面中並透過 `focusRect` 設定 ROI。 |
+| `QRCodeScanFrameView` | 僅包含四個角與遮罩的 View，可放在自訂掃描畫面中，預設整個掃描框即為焦點區。 |
 | `QRCodeImageProcessor` | `generateImage(from:scale:)` 產生 QR 圖、`decode(from:)` 從 `UIImage` 解析文字。 |
 
 ## 權限與相容性說明

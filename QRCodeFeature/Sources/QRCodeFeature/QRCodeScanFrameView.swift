@@ -1,8 +1,6 @@
 import UIKit
 
-/// 掃描框視覺元件（遮罩 + 四角）。
 public final class QRCodeScanFrameView: UIView {
-    /// 掃描框樣式。
     public var style: QRCodeScanFrameStyle {
         didSet {
             QRCodeLogger.log("Scan frame style updated")
@@ -11,8 +9,7 @@ public final class QRCodeScanFrameView: UIView {
     }
 
     private let maskLayer = CAShapeLayer()
-    private var cornerLayers: [CAShapeLayer] = []
-    private var explicitFocusRect: CGRect?
+    private let cornersLayer = CAShapeLayer()
 
     public init(style: QRCodeScanFrameStyle = .default) {
         self.style = style
@@ -20,6 +17,10 @@ public final class QRCodeScanFrameView: UIView {
         isUserInteractionEnabled = false
         backgroundColor = .clear
         layer.addSublayer(maskLayer)
+        cornersLayer.fillColor = UIColor.clear.cgColor
+        cornersLayer.lineCap = .round
+        cornersLayer.lineJoin = .round
+        layer.addSublayer(cornersLayer)
         QRCodeLogger.log("Scan frame view initialized")
     }
 
@@ -34,34 +35,19 @@ public final class QRCodeScanFrameView: UIView {
         layoutCorners()
     }
 
-    /// 目前掃描焦點區（同時作為可視掃描框區域）。
-    ///
-    /// - 若有呼叫 `setFocusRect(_:)`，優先採用外部指定矩形。
-    /// - 若未指定，則以 `focusSideLengthRatio` 產生置中正方形。
+    /// 目前掃描焦點區。
     public var focusRect: CGRect {
-        if let rect = explicitFocusRect {
-            let normalized = rect.standardized
-            let clipped = normalized.intersection(bounds)
-            if clipped.isNull == false, clipped.isEmpty == false {
-                return clipped
-            }
+        if style.focusSideLengthRatio >= 1 {
+            return bounds
         }
         let length = min(bounds.width, bounds.height) * style.focusSideLengthRatio
         let origin = CGPoint(x: (bounds.width - length) / 2, y: (bounds.height - length) / 2)
         return CGRect(origin: origin, size: CGSize(width: length, height: length))
     }
 
-    /// 指定掃描焦點區。
-    ///
-    /// 傳入 `nil` 可恢復比例模式（使用 `focusSideLengthRatio` 自動計算）。
-    public func setFocusRect(_ rect: CGRect?) {
-        explicitFocusRect = rect
-        setNeedsLayout()
-    }
-
     private func layoutMask() {
         let rect = focusRect
-        let holePath = UIBezierPath(roundedRect: rect, cornerRadius: style.cornerRadius)
+        let holePath = UIBezierPath(rect: rect)
         let outerPath = UIBezierPath(rect: bounds).reversing()
         holePath.append(outerPath)
         holePath.usesEvenOddFillRule = true
@@ -73,67 +59,72 @@ public final class QRCodeScanFrameView: UIView {
     }
 
     private func layoutCorners() {
-        if cornerLayers.isEmpty {
-            cornerLayers = (0..<4).map { _ in makeCornerLayer() }
-            cornerLayers.forEach { layer.addSublayer($0) }
-        }
-
         let rect = focusRect
-        let cornerLength = style.cornerLength
-        let bendRadius = max(0, min(style.cornerRadius, cornerLength))
+        let side = max(1, style.cornerLength)
+        let lineWidth = min(max(1, style.cornerWidth), side)
+        let radius = max(0, min(style.cornerRadius, side - lineWidth / 2))
 
-        let paths = [
-            makeCornerPath(
-                start: CGPoint(x: rect.minX, y: rect.minY + cornerLength),
-                corner: CGPoint(x: rect.minX, y: rect.minY),
-                end: CGPoint(x: rect.minX + cornerLength, y: rect.minY),
-                radius: bendRadius
-            ),
-            makeCornerPath(
-                start: CGPoint(x: rect.maxX - cornerLength, y: rect.minY),
-                corner: CGPoint(x: rect.maxX, y: rect.minY),
-                end: CGPoint(x: rect.maxX, y: rect.minY + cornerLength),
-                radius: bendRadius
-            ),
-            makeCornerPath(
-                start: CGPoint(x: rect.minX, y: rect.maxY - cornerLength),
-                corner: CGPoint(x: rect.minX, y: rect.maxY),
-                end: CGPoint(x: rect.minX + cornerLength, y: rect.maxY),
-                radius: bendRadius
-            ),
-            makeCornerPath(
-                start: CGPoint(x: rect.maxX - cornerLength, y: rect.maxY),
-                corner: CGPoint(x: rect.maxX, y: rect.maxY),
-                end: CGPoint(x: rect.maxX, y: rect.maxY - cornerLength),
-                radius: bendRadius
-            )
-        ]
+        let path = UIBezierPath()
+        addTopLeftCorner(into: path, rect: rect, side: side, radius: radius)
+        addTopRightCorner(into: path, rect: rect, side: side, radius: radius)
+        addBottomLeftCorner(into: path, rect: rect, side: side, radius: radius)
+        addBottomRightCorner(into: path, rect: rect, side: side, radius: radius)
 
-        for (index, cornerLayer) in cornerLayers.enumerated() {
-            cornerLayer.frame = bounds
-            cornerLayer.path = paths[index]
-            cornerLayer.strokeColor = style.cornerColor.cgColor
-            cornerLayer.lineWidth = style.cornerWidth
-        }
+        cornersLayer.frame = bounds
+        cornersLayer.path = path.cgPath
+        cornersLayer.strokeColor = style.cornerColor.cgColor
+        cornersLayer.lineWidth = lineWidth
     }
 
-    private func makeCornerLayer() -> CAShapeLayer {
-        let layer = CAShapeLayer()
-        layer.fillColor = UIColor.clear.cgColor
-        layer.lineCap = .round
-        layer.lineJoin = .round
-        return layer
-    }
-
-    private func makeCornerPath(start: CGPoint, corner: CGPoint, end: CGPoint, radius: CGFloat) -> CGPath {
-        let path = CGMutablePath()
-        path.move(to: start)
+    private func addTopLeftCorner(into path: UIBezierPath, rect: CGRect, side: CGFloat, radius: CGFloat) {
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + side))
         if radius > 0 {
-            path.addArc(tangent1End: corner, tangent2End: end, radius: radius)
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + radius))
+            path.addQuadCurve(to: CGPoint(x: rect.minX + radius, y: rect.minY),
+                              controlPoint: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX + side, y: rect.minY))
         } else {
-            path.addLine(to: corner)
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX + side, y: rect.minY))
         }
-        path.addLine(to: end)
-        return path.copy() ?? path
+    }
+
+    private func addTopRightCorner(into path: UIBezierPath, rect: CGRect, side: CGFloat, radius: CGFloat) {
+        path.move(to: CGPoint(x: rect.maxX - side, y: rect.minY))
+        if radius > 0 {
+            path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
+            path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + radius),
+                              controlPoint: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + side))
+        } else {
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + side))
+        }
+    }
+
+    private func addBottomLeftCorner(into path: UIBezierPath, rect: CGRect, side: CGFloat, radius: CGFloat) {
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY - side))
+        if radius > 0 {
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - radius))
+            path.addQuadCurve(to: CGPoint(x: rect.minX + radius, y: rect.maxY),
+                              controlPoint: CGPoint(x: rect.minX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX + side, y: rect.maxY))
+        } else {
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX + side, y: rect.maxY))
+        }
+    }
+
+    private func addBottomRightCorner(into path: UIBezierPath, rect: CGRect, side: CGFloat, radius: CGFloat) {
+        path.move(to: CGPoint(x: rect.maxX - side, y: rect.maxY))
+        if radius > 0 {
+            path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.maxY))
+            path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY - radius),
+                              controlPoint: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - side))
+        } else {
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - side))
+        }
     }
 }

@@ -6,6 +6,8 @@
 //
 
 import Firebase
+import FirebaseAuth
+import FirebaseDatabase
 import FirebaseMessaging
 import OSLog
 import UIKit
@@ -16,10 +18,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     private let logger = Logger()
+    // Firebase must be configured before this reference is created.
+    private lazy var deviceRegistrationReference = Database.database().reference(withPath: "notificationTestDevices")
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         FirebaseApp.configure()
         Messaging.messaging().delegate = self
+
+        // The delegate normally receives this value, but explicitly reading it
+        // also restores the currently valid token after an app relaunch.
+        Messaging.messaging().token { [weak self] token, error in
+            if let error {
+                self?.logger.error("Unable to read existing FCM token: \(error.localizedDescription)")
+                return
+            }
+
+            if let token {
+                TokenHelper.shared.fcmToken = token
+                self?.syncDeviceRegistration(fcmToken: token)
+            }
+        }
 
         UNUserNotificationCenter.current().delegate = self
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .providesAppNotificationSettings,]) { [self] granted, _ in
@@ -54,20 +72,53 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         print("Failed to register for remote notifications: \(error)")
     }
+
+    private func syncDeviceRegistration(fcmToken: String) {
+        if let user = Auth.auth().currentUser {
+            writeDeviceRegistration(fcmToken: fcmToken, userID: user.uid)
+            return
+        }
+
+        Auth.auth().signInAnonymously { [weak self] result, error in
+            if let error {
+                self?.logger.error("Unable to anonymously authenticate the test device: \(error.localizedDescription)")
+                return
+            }
+
+            guard let userID = result?.user.uid else { return }
+            self?.writeDeviceRegistration(fcmToken: fcmToken, userID: userID)
+        }
+    }
+
+    private func writeDeviceRegistration(fcmToken: String, userID: String) {
+        let bundleVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+        let buildNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
+        let registration: [String: Any] = [
+            "fcmToken": fcmToken,
+            "platform": "ios",
+            "deviceName": UIDevice.current.name,
+            "model": UIDevice.current.model,
+            "appVersion": "\(bundleVersion) (\(buildNumber))",
+            "updatedAt": ServerValue.timestamp(),
+        ]
+
+        deviceRegistrationReference.child(userID).setValue(registration) { [weak self] error, _ in
+            if let error {
+                self?.logger.error("Unable to register the test device: \(error.localizedDescription)")
+            } else {
+                self?.logger.info("Registered the test device with Firebase Realtime Database")
+            }
+        }
+    }
 }
 
 extension AppDelegate: MessagingDelegate {
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        print("Firebase registration token: \(String(describing: fcmToken))")
-
         if let token = fcmToken {
-            sendFCMTokenToServer(token)
             TokenHelper.shared.fcmToken = token
+            logger.info("FCM registration token was refreshed")
+            syncDeviceRegistration(fcmToken: token)
         }
-    }
-
-    func sendFCMTokenToServer(_ token: String) {
-        print("Sending FCM token to server: \(token)")
     }
 }
 
@@ -102,6 +153,9 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         print("Foreground notification received: \(userInfo)")
 
         Messaging.messaging().appDidReceiveMessage(userInfo)
+
+        // Foreground test notifications open their raw payload immediately.
+        showPayloadInspector(userInfo: userInfo)
 
         completionHandler([.sound, .list, .badge, .banner])
     }
@@ -144,12 +198,48 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
 
     private func handleNotification(userInfo: [AnyHashable: Any]) {
         if shouldShowNotification(userInfo: userInfo) {
-            if let topVC = topMostViewController() as? MainViewController {
-                topVC.handlePush(userInfo: userInfo)
-            }
+            showPayloadInspector(userInfo: userInfo)
         } else {
             print("通知被阻擋：", userInfo)
         }
+    }
+
+    private func showPayloadInspector(userInfo: [AnyHashable: Any]) {
+        DispatchQueue.main.async { [weak self] in
+            guard let mainViewController = self?.mainViewController() else { return }
+
+            // Avoid stacking a second page when a foreground banner is tapped.
+            guard mainViewController.presentedViewController == nil else { return }
+            mainViewController.handlePush(userInfo: userInfo)
+        }
+    }
+
+    private func mainViewController() -> MainViewController? {
+        findMainViewController(in: activeWindow?.rootViewController)
+    }
+
+    private var activeWindow: UIWindow? {
+        if let window {
+            return window
+        }
+
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)
+    }
+
+    private func findMainViewController(in viewController: UIViewController?) -> MainViewController? {
+        if let mainViewController = viewController as? MainViewController {
+            return mainViewController
+        }
+        if let navigationController = viewController as? UINavigationController {
+            return navigationController.viewControllers.compactMap { findMainViewController(in: $0) }.first
+        }
+        if let tabBarController = viewController as? UITabBarController {
+            return tabBarController.viewControllers?.compactMap { findMainViewController(in: $0) }.first
+        }
+        return nil
     }
 
     private func shouldShowNotification(userInfo: [AnyHashable: Any]) -> Bool {
@@ -163,7 +253,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     }
 
     func topMostViewController() -> UIViewController? {
-        var topController: UIViewController? = window?.rootViewController
+        var topController: UIViewController? = activeWindow?.rootViewController
         while topController?.presentedViewController != nil {
             topController = topController?.presentedViewController
         }

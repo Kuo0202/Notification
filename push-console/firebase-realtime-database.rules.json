@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "notificationTestDevices": {
+      "$uid": {
+        ".read": false,
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['fcmToken', 'platform', 'deviceName', 'updatedAt']) && newData.child('platform').val() === 'ios' && newData.child('fcmToken').isString() && newData.child('fcmToken').val().length <= 4096 && newData.child('deviceName').isString() && newData.child('deviceName').val().length <= 128 && newData.child('updatedAt').isNumber()"
+      }
+    }
+  }
+}

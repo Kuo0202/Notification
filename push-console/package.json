@@ -1,0 +1,11 @@
+{
+  "name": "notificationtest-push-console",
+  "private": true,
+  "scripts": {
+    "check": "node --check public/app.js && node --check functions/api/send.js && node --check functions/api/devices.js && node --check functions/api/formats.js",
+    "dev": "wrangler pages dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.52.0"
+  }
+}
